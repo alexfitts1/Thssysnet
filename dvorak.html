@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QWERTY ↔ Dvorak Converter</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #121212;
+      color: #f0f0f0;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 6px; }
+    p { color: #a0a0a0; font-size: 0.95rem; margin-top: 0; }
+    .controls { display: flex; gap: 10px; margin: 16px 0; }
+    button {
+      background: #2a2a2a;
+      color: #fff;
+      border: 1px solid #444;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover { background: #383838; }
+    button.active { background: #0066cc; border-color: #0066cc; }
+    textarea {
+      width: 100%;
+      height: 150px;
+      background: #1e1e1e;
+      color: #f0f0f0;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 1rem;
+      font-family: monospace;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    label { display: block; margin: 16px 0 6px; font-weight: 600; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>QWERTY ↔ Dvorak Layout Converter</h1>
+  <p>Convert text typed on a Dvorak layout while your computer is set to QWERTY.</p>
+
+  <div class="controls">
+    <button id="btnDecode" class="active" onclick="setMode('decode')">Decode (Cipher → Normal)</button>
+    <button id="btnEncode" onclick="setMode('encode')">Encode (Normal → Cipher)</button>
+  </div>
+
+  <label for="input">Input</label>
+  <textarea id="input" placeholder="Type or paste here..."></textarea>
+
+  <label for="output">Output</label>
+  <textarea id="output" readonly placeholder="Converted text appears here..."></textarea>
+
+  <div class="controls">
+    <button onclick="copyOutput()">Copy Output</button>
+    <button onclick="clearAll()">Clear</button>
+  </div>
+
+  <script>
+    const QWERTY = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:\"ZXCVBNM<>?";
+    const DVORAK = "`1234567890[]',.pyfgcrl/=\\aoeuidhtns-;qjkxbmwvz~!@#$%^&*(){}\"<>PYFGCRL?+|AOEUIDHTNS_:QJKXBMWVZ";
+
+    let mode = "decode";
+    const inputEl = document.getElementById("input");
+    const outputEl = document.getElementById("output");
+
+    function convert(text) {
+      const from = mode === "decode" ? QWERTY : DVORAK;
+      const to = mode === "decode" ? DVORAK : QWERTY;
+      let result = "";
+      for (const char of text) {
+        const idx = from.indexOf(char);
+        result += idx !== -1 ? to[idx] : char;
+      }
+      return result;
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("btnDecode").classList.toggle("active", mode === "decode");
+      document.getElementById("btnEncode").classList.toggle("active", mode === "encode");
+      outputEl.value = convert(inputEl.value);
+    }
+
+    function copyOutput() {
+      navigator.clipboard.writeText(outputEl.value);
+    }
+
+    function clearAll() {
+      inputEl.value = "";
+      outputEl.value = "";
+    }
+
+    inputEl.addEventListener("input", () => {
+      outputEl.value = convert(inputEl.value);
+    });
+  </script>
+</body>
+</html>
