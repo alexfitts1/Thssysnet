@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QWERTY ↔ Dvorak Converter</title>
+  <title>QWERTY ↔ Dvorak Layout Converter</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -15,18 +15,18 @@
     }
     h1 { font-size: 1.4rem; margin-bottom: 6px; }
     p { color: #a0a0a0; font-size: 0.95rem; margin-top: 0; }
-    .controls { display: flex; gap: 10px; margin: 16px 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
     button {
       background: #2a2a2a;
       color: #fff;
       border: 1px solid #444;
-      padding: 8px 14px;
+      padding: 10px 14px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 0.9rem;
     }
     button:hover { background: #383838; }
-    button.active { background: #0066cc; border-color: #0066cc; }
+    button.active { background: #0066cc; border-color: #0066cc; font-weight: 600; }
     textarea {
       width: 100%;
       height: 150px;
@@ -45,21 +45,22 @@
 </head>
 <body>
   <h1>QWERTY ↔ Dvorak Layout Converter</h1>
-  <p>Convert text typed on a Dvorak layout while your computer is set to QWERTY.</p>
+  <p id="modeDesc">Convert text typed on a Dvorak layout while your computer is set to QWERTY.</p>
 
   <div class="controls">
-    <button id="btnDecode" class="active" onclick="setMode('decode')">Decode (Cipher → Normal)</button>
-    <button id="btnEncode" onclick="setMode('encode')">Encode (Normal → Cipher)</button>
+    <button id="btnDvorakOnQwerty" class="active" onclick="setMode('dvorakOnQwerty')">Dvorak on QWERTY</button>
+    <button id="btnQwertyOnDvorak" onclick="setMode('qwertyOnDvorak')">QWERTY on Dvorak</button>
   </div>
 
   <label for="input">Input</label>
-  <textarea id="input" placeholder="Type or paste here..."></textarea>
+  <textarea id="input" placeholder="Paste text typed Dvorak on QWERTY..."></textarea>
 
   <label for="output">Output</label>
   <textarea id="output" readonly placeholder="Converted text appears here..."></textarea>
 
   <div class="controls">
-    <button onclick="copyOutput()">Copy Output</button>
+    <button onclick="swapText()">Swap</button>
+    <button id="copyBtn" onclick="copyOutput()">Copy Output</button>
     <button onclick="clearAll()">Clear</button>
   </div>
 
@@ -67,13 +68,27 @@
     const QWERTY = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:\"ZXCVBNM<>?";
     const DVORAK = "`1234567890[]',.pyfgcrl/=\\aoeuidhtns-;qjkxbmwvz~!@#$%^&*(){}\"<>PYFGCRL?+|AOEUIDHTNS_:QJKXBMWVZ";
 
-    let mode = "decode";
+    let mode = "dvorakOnQwerty";
     const inputEl = document.getElementById("input");
     const outputEl = document.getElementById("output");
 
+    const modeConfig = {
+      dvorakOnQwerty: {
+        desc: "Convert text typed on a Dvorak layout while your computer is set to QWERTY.",
+        placeholder: "Paste text typed Dvorak on QWERTY...",
+        from: QWERTY,
+        to: DVORAK
+      },
+      qwertyOnDvorak: {
+        desc: "Convert text typed on a QWERTY layout while your computer is set to Dvorak.",
+        placeholder: "Paste text typed QWERTY on Dvorak...",
+        from: DVORAK,
+        to: QWERTY
+      }
+    };
+
     function convert(text) {
-      const from = mode === "decode" ? QWERTY : DVORAK;
-      const to = mode === "decode" ? DVORAK : QWERTY;
+      const { from, to } = modeConfig[mode];
       let result = "";
       for (const char of text) {
         const idx = from.indexOf(char);
@@ -84,13 +99,26 @@
 
     function setMode(newMode) {
       mode = newMode;
-      document.getElementById("btnDecode").classList.toggle("active", mode === "decode");
-      document.getElementById("btnEncode").classList.toggle("active", mode === "encode");
+      const cfg = modeConfig[mode];
+
+      document.getElementById("btnDvorakOnQwerty").classList.toggle("active", mode === "dvorakOnQwerty");
+      document.getElementById("btnQwertyOnDvorak").classList.toggle("active", mode === "qwertyOnDvorak");
+
+      document.getElementById("modeDesc").textContent = cfg.desc;
+      inputEl.placeholder = cfg.placeholder;
       outputEl.value = convert(inputEl.value);
+    }
+
+    function swapText() {
+      inputEl.value = outputEl.value;
+      setMode(mode === "dvorakOnQwerty" ? "qwertyOnDvorak" : "dvorakOnQwerty");
     }
 
     function copyOutput() {
       navigator.clipboard.writeText(outputEl.value);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy Output", 1200);
     }
 
     function clearAll() {
